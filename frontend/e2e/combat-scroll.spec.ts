@@ -43,17 +43,28 @@ for (const viewport of [
     expect(actorBounds!.x + actorBounds!.width).toBeLessThanOrEqual(amountBounds!.x);
     expect(amountBounds!.x + amountBounds!.width).toBeLessThanOrEqual(targetBounds!.x);
 
-    const point = await actor.evaluate((el) => {
+    const { x, startY, endY } = await workspace.evaluate((el) => {
       const rect = el.getBoundingClientRect();
-      return { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + 20) };
+      return {
+        x: Math.round(rect.left + rect.width / 2),
+        startY: Math.round(rect.top + rect.height * 0.9),
+        endY: Math.round(rect.top + rect.height * 0.1),
+      };
     });
+
+    // Individual touch events drive compositor scrolling on both Linux and macOS.
     const touch = await page.context().newCDPSession(page);
-    await touch.send("Input.synthesizeScrollGesture", {
-      ...point,
-      yDistance: -2400,
-      speed: 1500,
-      gestureSourceType: "touch",
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y: startY }],
     });
+    const gestureSteps = 6;
+    for (let step = 1; step <= gestureSteps; step++) {
+      const y = Math.round(startY + ((endY - startY) * step) / gestureSteps);
+      await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+    }
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+
     await expect(lastTarget).toBeInViewport({ ratio: 1 });
     await expect(nextTurn).toBeInViewport({ ratio: 1 });
     await lastTarget.tap();
