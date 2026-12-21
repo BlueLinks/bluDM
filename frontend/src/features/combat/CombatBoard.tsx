@@ -48,7 +48,7 @@ export function CombatBoard({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div className="min-h-0 min-w-0 overflow-hidden pb-2 pt-px">
+    <div className="min-w-0 pb-2 pt-px">
       <div
         className={
           showMeters
@@ -66,8 +66,8 @@ export function CombatBoard({
         <SectionPanel
           title="Turn order"
           icon={List}
-          className="combat-panel combat-section-panel max-h-[calc(100svh-20.5625rem)] min-h-0 overflow-hidden p-2"
-          bodyClassName="max-h-[calc(100svh-24.5625rem)] min-h-0 overflow-y-auto"
+          className="combat-panel combat-section-panel p-2"
+          bodyClassName="combat-board-panel-body"
           action={
             <Button className="!h-7 !py-0.5" size="sm" icon={Plus} onClick={onAddTarget}>
               Add combatant
@@ -134,8 +134,8 @@ export function CombatBoard({
           <SectionPanel
             title="Target"
             icon={ClipboardList}
-            className="combat-panel combat-section-panel max-h-[calc(100svh-20.5625rem)] min-h-0 overflow-hidden p-2"
-            bodyClassName="max-h-[calc(100svh-24.5625rem)] min-h-0 overflow-y-auto"
+            className="combat-panel combat-section-panel p-2"
+            bodyClassName="combat-board-panel-body"
           >
             {active.currentHitPoints <= 0 || active.defeated ? (
               <MutedPanel>Entity is dead</MutedPanel>

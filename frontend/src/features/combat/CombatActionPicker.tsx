@@ -58,12 +58,12 @@ export function CombatActionPicker({
   }
 
   return (
-    <details ref={detailsRef} className="group relative min-w-0">
-      <summary className="inline-flex min-h-9 w-full cursor-pointer list-none items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground transition hover:bg-surface group-open:border-primary">
+    <details ref={detailsRef} name="combat-turn-menu" className="group min-w-0">
+      <summary className="inline-flex min-h-10 w-full cursor-pointer list-none items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground transition hover:bg-surface group-open:border-primary [&::-webkit-details-marker]:hidden">
         <span className="truncate">{triggerLabel}</span>
-        <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+        <ChevronDown className="h-4 w-4 shrink-0 transition group-open:rotate-180" />
       </summary>
-      <div className="absolute left-0 top-[5.4375rem] z-30 grid w-80 gap-0 rounded-lg border border-border bg-card p-1 shadow-xl sm:-left-[6.75rem] sm:w-[23.125rem]">
+      <div className="absolute left-0 top-full z-30 mt-1 grid w-full max-w-sm gap-0 rounded-lg border border-border bg-card p-1 shadow-xl">
         <div className="relative">
           <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input

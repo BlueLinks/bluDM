@@ -111,8 +111,8 @@ export function CombatSheet({
           </button>
         ) : null
       }
-      className="combat-panel combat-section-panel combat-sheet-panel max-h-[calc(100svh-20.5625rem)] min-h-0 overflow-hidden p-2"
-      bodyClassName="max-h-[calc(100svh-24.5625rem)] min-h-0 overflow-y-auto px-0.5 pb-1"
+      className="combat-panel combat-section-panel combat-sheet-panel p-2"
+      bodyClassName="combat-board-panel-body px-0.5 pb-1"
     >
       <div className="grid gap-2">
         <div className="rounded-md border border-border bg-background px-2 py-1.5 xl:px-3 xl:py-[0.5625rem]">

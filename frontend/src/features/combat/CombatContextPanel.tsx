@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   HeartPulse,
   ListChecks,
   MoreHorizontal,
@@ -9,6 +8,7 @@ import {
   WandSparkles,
   X,
 } from "lucide-react";
+import { ActionRow } from "../../components/layout";
 import { damageTypeOptions } from "../../components/shared/damageTypes";
 import { InitialsAvatar, StatChip } from "../../components/shared/displayPrimitives";
 import { Button, Input, Select } from "../../components/ui";
@@ -16,6 +16,7 @@ import { effectiveAC, effectiveMaxHP, isRollableCreatureAction } from "../../lib
 import type { CreatureAction, CreatureSpell, EncounterRunCombatant } from "../../types";
 import { CombatActionPicker } from "./CombatActionPicker";
 import { DeathSaveControls } from "./combatWidgets";
+import "./combatTurnLayout.scss";
 
 export type HpMultiplier = "half" | "full" | "double";
 
@@ -87,101 +88,111 @@ export function CombatContextPanel({
   return (
     <section
       aria-label="Turn actions"
-      className="combat-panel rounded-lg border border-border bg-card px-3 pb-[0.6875rem] pt-2.5"
+      className="combat-panel @container/turn rounded-lg border border-border bg-card p-2"
     >
-      <div className="grid min-w-0 gap-3 xl:grid-cols-[minmax(17rem,0.92fr)_2.5rem_minmax(30rem,1.45fr)_2.5rem_minmax(18rem,1.05fr)] xl:items-center">
-        <CombatantSummary
-          combatant={actor}
-          detail={`Initiative ${actor.initiativeSet ? actor.initiative : "—"}`}
-        />
-        <FlowArrow />
-        {actorNeedsDeathSaves ? (
-          <DeathSaveControls combatant={actor} onDeathSave={onDeathSave} />
-        ) : (
-          <div className="-ml-0.5 grid w-[32.75rem] max-w-full min-w-0 gap-2.5">
-            <div className="grid min-w-0 gap-2.5 sm:grid-cols-[5.875rem_minmax(12rem,1.2fr)_minmax(9rem,1fr)]">
-              <Input
-                aria-label="HP adjustment amount"
-                className="!min-h-9 !py-1.5 text-center font-semibold tabular-nums"
-                inputMode="numeric"
-                min={0}
-                placeholder="Amount"
-                type="number"
-                value={hpAmount}
-                onChange={(event) => onAmountChange(event.target.value)}
-              />
-              <CombatActionPicker
-                actions={actions}
-                actionDisabledReason={actionDisabledReason}
-                spells={spells}
-                triggerLabel={firstRollableAction?.name || spells[0]?.spellName || "Choose action"}
-                onAction={onAction}
-                onSpell={onOpenSpells}
-              />
-              <Select
-                className="!min-h-9 !py-1.5"
-                value={damageType}
-                placeholder="Damage type"
-                options={damageTypeOptions()}
-                onValueChange={onDamageTypeChange}
-              />
-            </div>
-            <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-[0.92fr_1.03fr_1.08fr_0.8fr]">
-              <Button
-                className="!h-[2.3125rem] whitespace-nowrap px-2 !py-1 text-xs"
-                type="button"
-                icon={Swords}
-                variant="danger"
-                disabled={!hasTargets}
-                onClick={() => onManual("damage")}
-              >
-                Damage
-              </Button>
-              <Button
-                className="!h-[2.3125rem] whitespace-nowrap px-2 !py-1 text-xs"
-                type="button"
-                icon={HeartPulse}
-                variant="success"
-                disabled={!hasTargets}
-                onClick={() => onManual("healing")}
-              >
-                Heal
-              </Button>
-              <Button
-                className="!h-[2.3125rem] whitespace-nowrap px-2 !py-1 text-xs"
-                type="button"
-                icon={ShieldCheck}
-                variant="outline"
-                disabled={!hasTargets}
-                onClick={onRequestSave}
-              >
-                Request save
-              </Button>
-              <MoreActions
-                actor={actor}
-                combatants={combatants}
-                currentTurn={currentTurn}
-                hasTargets={hasTargets}
-                hpMultiplier={hpMultiplier}
-                spellSlotsTracked={spellSlotsTracked}
-                spells={spells}
-                onActorChange={onActorChange}
-                onHpMultiplierChange={onHpMultiplierChange}
-                onManualResolution={onManualResolution}
-                onOpenCombatLog={onOpenCombatLog}
-                onOpenManualSlots={onOpenManualSlots}
-                onOpenSpells={onOpenSpells}
-                onTemporary={() => onManual("temporary")}
-              />
-            </div>
-          </div>
-        )}
-        <FlowArrow />
-        <TargetSummary
-          targets={targets}
-          onClearTargets={onClearTargets}
-          onRemoveTarget={onRemoveTarget}
-        />
+      <div className="combat-turn-layout grid gap-2">
+        <div className="combat-turn-actor min-w-0" role="group" aria-label="Acting combatant">
+          <CombatantSummary
+            combatant={actor}
+            detail={`Initiative ${actor.initiativeSet ? actor.initiative : "—"}`}
+          />
+        </div>
+        <div className="combat-turn-target min-w-0" role="group" aria-label="Current target">
+          <TargetSummary
+            targets={targets}
+            onClearTargets={onClearTargets}
+            onRemoveTarget={onRemoveTarget}
+          />
+        </div>
+        <div className="combat-turn-controls relative grid min-w-0 content-center gap-2">
+          {actorNeedsDeathSaves ? (
+            <DeathSaveControls combatant={actor} onDeathSave={onDeathSave} />
+          ) : (
+            <>
+              <div className="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] gap-2 @min-[22rem]/turn:grid-cols-[5rem_repeat(2,minmax(0,1fr))]">
+                <Input
+                  aria-label="HP adjustment amount"
+                  className="!px-2 text-center font-semibold tabular-nums"
+                  inputMode="numeric"
+                  min={0}
+                  placeholder="Amount"
+                  type="number"
+                  value={hpAmount}
+                  onChange={(event) => onAmountChange(event.target.value)}
+                />
+                <CombatActionPicker
+                  actions={actions}
+                  actionDisabledReason={actionDisabledReason}
+                  spells={spells}
+                  triggerLabel={
+                    firstRollableAction?.name || spells[0]?.spellName || "Choose action"
+                  }
+                  onAction={onAction}
+                  onSpell={onOpenSpells}
+                />
+                <Select
+                  ariaLabel="Damage type"
+                  className="col-span-full @min-[22rem]/turn:col-auto"
+                  value={damageType}
+                  placeholder="Damage type"
+                  options={damageTypeOptions()}
+                  onValueChange={onDamageTypeChange}
+                />
+              </div>
+              <ActionRow className="min-w-0">
+                <Button
+                  className="min-h-10 flex-auto basis-2/5 whitespace-nowrap @sm/turn:basis-auto"
+                  type="button"
+                  size="sm"
+                  icon={Swords}
+                  variant="danger"
+                  disabled={!hasTargets}
+                  onClick={() => onManual("damage")}
+                >
+                  Damage
+                </Button>
+                <Button
+                  className="min-h-10 flex-auto basis-2/5 whitespace-nowrap @sm/turn:basis-auto"
+                  type="button"
+                  size="sm"
+                  icon={HeartPulse}
+                  variant="success"
+                  disabled={!hasTargets}
+                  onClick={() => onManual("healing")}
+                >
+                  Heal
+                </Button>
+                <Button
+                  className="min-h-10 flex-auto basis-2/5 whitespace-nowrap @sm/turn:basis-auto"
+                  type="button"
+                  size="sm"
+                  icon={ShieldCheck}
+                  variant="outline"
+                  disabled={!hasTargets}
+                  onClick={onRequestSave}
+                >
+                  Request save
+                </Button>
+                <MoreActions
+                  actor={actor}
+                  combatants={combatants}
+                  currentTurn={currentTurn}
+                  hasTargets={hasTargets}
+                  hpMultiplier={hpMultiplier}
+                  spellSlotsTracked={spellSlotsTracked}
+                  spells={spells}
+                  onActorChange={onActorChange}
+                  onHpMultiplierChange={onHpMultiplierChange}
+                  onManualResolution={onManualResolution}
+                  onOpenCombatLog={onOpenCombatLog}
+                  onOpenManualSlots={onOpenManualSlots}
+                  onOpenSpells={onOpenSpells}
+                  onTemporary={() => onManual("temporary")}
+                />
+              </ActionRow>
+            </>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -199,19 +210,23 @@ function CombatantSummary({
   onRemove?: () => void;
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-md border border-border bg-background px-4 py-3.5">
-      <InitialsAvatar
-        className="h-16 w-16 rounded-md text-base"
-        name={combatant.displayName}
-        size="md"
-        src={combatant.avatarUrl}
-      />
+    <div className="flex h-full min-w-0 items-center gap-2 rounded-md border border-border bg-background px-2.5 py-2">
+      <InitialsAvatar name={combatant.displayName} size="sm" src={combatant.avatarUrl} />
       <div className="min-w-0 flex-1">
-        <div className="truncate font-semibold">{combatant.displayName}</div>
+        <div className="truncate text-sm font-semibold" title={combatant.displayName}>
+          {combatant.displayName}
+        </div>
         <div className="text-xs text-muted-foreground">{detail}</div>
-        <div className="mt-1 flex min-w-0 flex-wrap gap-1.5">
-          <StatChip icon={Shield} label="AC" tone="primary" value={effectiveAC(combatant)} />
+        <div className="mt-1 flex min-w-0 flex-wrap gap-1">
           <StatChip
+            className="!px-1.5 !py-0.5"
+            icon={Shield}
+            label="AC"
+            tone="primary"
+            value={effectiveAC(combatant)}
+          />
+          <StatChip
+            className="!px-1.5 !py-0.5"
             icon={HeartPulse}
             label="HP"
             tone="tertiary"
@@ -233,15 +248,6 @@ function CombatantSummary({
   );
 }
 
-function FlowArrow() {
-  return (
-    <ArrowRight
-      className="mx-auto hidden h-5 w-5 text-muted-foreground xl:block"
-      aria-hidden="true"
-    />
-  );
-}
-
 function TargetSummary({
   targets,
   onClearTargets,
@@ -253,14 +259,14 @@ function TargetSummary({
 }) {
   if (targets.length === 0) {
     return (
-      <div className="grid min-h-20 place-items-center rounded-md border border-dashed border-border bg-background px-3 py-2 text-center text-sm text-muted-foreground">
+      <div className="grid h-full place-items-center rounded-md border border-dashed border-border bg-background px-3 py-2 text-center text-sm text-muted-foreground">
         Select a target from the turn order
       </div>
     );
   }
   const target = targets[0];
   return (
-    <div className="relative min-w-0">
+    <div className="relative h-full min-w-0">
       <CombatantSummary
         combatant={target}
         detail={targets.length > 1 ? `Targeting · +${targets.length - 1}` : "Targeting"}
@@ -312,12 +318,12 @@ function MoreActions({
   onTemporary: () => void;
 }) {
   return (
-    <details className="group relative">
-      <summary className="inline-flex h-[2.3125rem] min-h-0 w-full cursor-pointer list-none items-center justify-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-sm font-semibold transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35">
+    <details name="combat-turn-menu" className="flex-auto basis-2/5 @sm/turn:basis-auto">
+      <summary className="inline-flex min-h-10 w-full cursor-pointer list-none items-center justify-center gap-2 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-semibold transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 [&::-webkit-details-marker]:hidden">
         <MoreHorizontal className="h-4 w-4" />
         More
       </summary>
-      <div className="absolute right-0 top-12 z-30 grid w-80 gap-3 rounded-lg border border-border bg-card p-3 shadow-xl">
+      <div className="absolute right-0 top-full z-30 mt-1 grid w-full max-w-xs gap-3 rounded-lg border border-border bg-card p-3 shadow-xl">
         <label className="grid gap-1 text-xs font-semibold text-muted-foreground">
           Acting combatant
           <Select

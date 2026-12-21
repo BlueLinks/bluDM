@@ -252,11 +252,7 @@ export function WorkspaceShell({
                 </header>
                 <div
                   ref={contentRef}
-                  className={[
-                    "min-h-0 flex-1",
-                    isCombatTracker ? "overflow-hidden" : "overflow-y-auto",
-                    contentPadding,
-                  ].join(" ")}
+                  className={`min-h-0 flex-1 overflow-y-auto ${contentPadding}`}
                 >
                   <UiDensityProvider {...densitySettings}>{children}</UiDensityProvider>
                 </div>
