@@ -1,0 +1,36 @@
+.combat-turn-layout {
+  grid-template-areas:
+    "actor"
+    "target"
+    "controls";
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.combat-turn-actor {
+  grid-area: actor;
+}
+
+.combat-turn-target {
+  grid-area: target;
+}
+
+.combat-turn-controls {
+  grid-area: controls;
+}
+
+@container turn (min-width: 22rem) {
+  .combat-turn-layout {
+    grid-template-areas:
+      "actor target"
+      "controls controls";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// The action buttons fit in one row inside a 24rem column.
+@container turn (min-width: 48rem) {
+  .combat-turn-layout {
+    grid-template-areas: "actor controls target";
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 1.7fr) minmax(0, 1fr);
+  }
+}

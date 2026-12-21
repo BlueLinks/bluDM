@@ -4,7 +4,15 @@ import { useNavigate, useParams } from "react-router-dom";
 import { BackButton, Breadcrumbs } from "../../app/shell";
 import { ContentStack, SidebarDetailLayout } from "../../components/layout";
 import { UnsavedChangesBar } from "../../components/shared/UnsavedChangesBar";
-import { Button, Callout, MutedPanel, Page, ToastViewport, useToasts } from "../../components/ui";
+import {
+  Button,
+  Callout,
+  Modal,
+  MutedPanel,
+  Page,
+  ToastViewport,
+  useToasts,
+} from "../../components/ui";
 import { api } from "../../lib/api";
 import { calculateCombatantEncounterDifficulty } from "../../lib/domain/combat";
 import { campaignEncounterRuleset, encounterRuleset2014 } from "../../lib/domain/encounterRulesets";
@@ -16,6 +24,7 @@ import type {
   EncounterCombatant,
   Player,
 } from "../../types";
+import { LoadedCreatureProfile } from "../creatures/CreatureProfile";
 import { CombatantEditSheet } from "./editorComponents";
 import { EncounterAddCombatantDialog } from "./EncounterAddCombatantDialog";
 import { EncounterDifficultyPanel } from "./EncounterDifficultyPanel";
@@ -31,6 +40,7 @@ import {
   draftFromPlayer,
   encounterDirty,
   encounterMetaChanged,
+  previewCreatureForCombatant,
 } from "./domain";
 
 export function EncounterEditPage() {
@@ -54,6 +64,7 @@ export function EncounterEditPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<DraftCombatant | null>(null);
+  const [previewing, setPreviewing] = useState<Creature | null>(null);
   const [addMode, setAddMode] = useState<"ally" | "enemy" | null>(null);
   const [saving, setSaving] = useState(false);
   const combatants = draftCombatants;
@@ -175,6 +186,12 @@ export function EncounterEditPage() {
   function removeCombatant(combatant: EncounterCombatant) {
     setDraftCombatants((current) => current.filter((item) => item.id !== combatant.id));
     toast.push(`${combatant.displayName} removed from draft`);
+  }
+
+  function openCreaturePreview(combatant: DraftCombatant) {
+    const creature = previewCreatureForCombatant(combatant, creatures);
+    if (creature) setPreviewing(creature);
+    else toast.push("Creature preview unavailable");
   }
 
   function revertEncounterChanges() {
@@ -349,6 +366,7 @@ export function EncounterEditPage() {
             onAddEnemy={() => setAddMode("enemy")}
             onAddPlayer={(player) => void addPlayer(player)}
             onEdit={setEditing}
+            onPreview={openCreaturePreview}
             onRemove={removeCombatant}
           />
           <aside className="min-h-0 rounded-md border border-border bg-card p-3 xl:sticky xl:top-3 xl:max-h-[calc(100svh-1.5rem)] xl:overflow-y-auto">
@@ -399,6 +417,7 @@ export function EncounterEditPage() {
           onSave={saveCombatant}
           onRemove={removeCombatant}
         />
+        <EncounterCreaturePreview creature={previewing} onClose={() => setPreviewing(null)} />
         {dirty && (
           <UnsavedChangesBar
             title="Unsaved encounter changes"
@@ -410,5 +429,24 @@ export function EncounterEditPage() {
         )}
       </Page>
     </div>
+  );
+}
+
+function EncounterCreaturePreview({
+  creature,
+  onClose,
+}: {
+  creature: Creature | null;
+  onClose: () => void;
+}) {
+  return (
+    <Modal
+      className="max-w-4xl"
+      open={Boolean(creature)}
+      title="Creature details"
+      onOpenChange={(open) => !open && onClose()}
+    >
+      {creature ? <LoadedCreatureProfile creature={creature} /> : null}
+    </Modal>
   );
 }

@@ -1,5 +1,15 @@
-import { ChevronDown, HeartPulse, ScrollText, Sparkles, Swords, WandSparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  HeartPulse,
+  ScrollText,
+  Sparkles,
+  Swords,
+  WandSparkles,
+} from "lucide-react";
 import React, { useEffect } from "react";
+import { ActionRow } from "../../components/layout";
 import { damageTypeOptions } from "../../components/shared/damageTypes";
 import { Button, DeathSaveTrack, Input, SectionPanel, Select } from "../../components/ui";
 import { actionSummary } from "../../lib/domain/combat";
@@ -37,85 +47,77 @@ export function CombatStatusBar({
   onMove: (direction: "next" | "previous") => void;
   onUndo: () => void;
 }) {
+  const title = encounterName || "Encounter run";
+  const stats = [
+    { label: "Round", value: run.currentRound },
+    { label: "Turn", value: `${run.currentTurnIndex + 1} / ${combatantCount}` },
+    { label: "Combat", value: formatCombatDuration(elapsed) },
+    { label: "This turn", value: formatCombatDuration(turnElapsed) },
+  ];
+
   return (
-    <div className="combat-panel sticky top-0 z-20 grid gap-2 rounded-lg border border-border bg-card px-4 py-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center 2xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-      <div className="min-w-0">
-        <div className="truncate font-semibold">{encounterName || "Encounter run"}</div>
-        <div className="text-xs text-muted-foreground">
-          {run.isTest ? "Test run" : "Encounter Run"}
+    <section
+      aria-label="Encounter status"
+      className="combat-panel combat-status-bar sticky top-0 z-20 rounded-lg border border-border bg-card"
+    >
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-2 py-1.5">
+        <div className="min-w-0 flex-1 basis-36">
+          <div className="truncate font-semibold" title={title}>
+            {title}
+          </div>
+          {run.isTest && <div className="text-xs text-muted-foreground">Test run</div>}
         </div>
-      </div>
-      <div className="flex items-stretch justify-center gap-1 sm:gap-2">
-        <Button
-          className="self-stretch px-3 text-base"
-          size="sm"
-          variant="secondary"
-          onClick={() => void onMove("previous")}
-          title="Previous turn"
-          aria-label="Previous turn"
-        >
-          &larr;
-        </Button>
-        <div className="grid min-w-0 grid-cols-4 overflow-hidden rounded-lg border border-border bg-background text-center">
-          <div className="px-2 py-1 sm:px-5">
-            <div className="text-xs font-semibold text-muted-foreground">Round</div>
-            <div className="text-base font-black tabular-nums">{run.currentRound}</div>
-          </div>
-          <div className="border-x border-border px-2 py-1 sm:px-5">
-            <div className="text-xs font-semibold text-muted-foreground">Turn</div>
-            <div className="text-base font-black tabular-nums">
-              {run.currentTurnIndex + 1} / {combatantCount}
-            </div>
-          </div>
-          <div className="border-r border-border px-2 py-1 sm:px-3">
-            <div className="text-xs font-semibold text-muted-foreground">Combat</div>
-            <div className="text-base font-black tabular-nums">{formatCombatDuration(elapsed)}</div>
-          </div>
-          <div className="px-2 py-1 sm:px-3">
-            <div className="text-xs font-semibold text-muted-foreground">This turn</div>
-            <div className="text-base font-black tabular-nums">
-              {formatCombatDuration(turnElapsed)}
-            </div>
-          </div>
+        <div className="mx-auto flex min-w-0 max-w-full items-stretch gap-1.5">
+          <Button
+            className="min-h-10 min-w-10 shrink-0"
+            size="sm"
+            variant="secondary"
+            icon={ArrowLeft}
+            onClick={() => onMove("previous")}
+            title="Previous turn"
+            aria-label="Previous turn"
+          />
+          <dl className="flex min-w-0 divide-x divide-border rounded-md border border-border bg-background text-center">
+            {stats.map(({ label, value }) => (
+              <div key={label} className="min-w-0 flex-auto px-1.5 py-0.5 sm:px-2.5">
+                <dt className="text-xs leading-tight text-muted-foreground">{label}</dt>
+                <dd className="break-words text-sm font-bold tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <Button
+            className="min-h-10 min-w-10 shrink-0"
+            size="sm"
+            variant="secondary"
+            icon={ArrowRight}
+            onClick={() => onMove("next")}
+            title="Next turn"
+            aria-label="Next turn"
+          />
         </div>
-        <Button
-          className="self-stretch px-3 text-base"
-          size="sm"
-          variant="secondary"
-          onClick={() => void onMove("next")}
-          title="Next turn"
-          aria-label="Next turn"
-        >
-          &rarr;
-        </Button>
+        <ActionRow className="ml-auto" justify="end">
+          <Button
+            className="min-h-10 border-primary text-primary"
+            size="sm"
+            variant="outline"
+            onClick={onUndo}
+          >
+            Undo
+          </Button>
+          <Button
+            className="min-h-10 border-primary text-primary"
+            size="sm"
+            variant="outline"
+            onClick={onMeters}
+          >
+            {showMeters ? "Hide meters" : "Meters"}
+          </Button>
+          <Button className="min-h-10" size="sm" variant="danger" onClick={onEnd}>
+            Finish Combat
+          </Button>
+        </ActionRow>
       </div>
-      <div className="flex flex-wrap justify-end gap-3 lg:col-span-2 2xl:col-span-1">
-        <Button
-          className="border-primary px-[0.8125rem] !py-[0.1875rem] text-primary"
-          size="sm"
-          variant="outline"
-          onClick={onUndo}
-        >
-          Undo
-        </Button>
-        <Button
-          className="border-primary px-[0.6875rem] !py-[0.1875rem] text-primary"
-          size="sm"
-          variant="outline"
-          onClick={onMeters}
-        >
-          {showMeters ? "Hide meters" : "Meters"}
-        </Button>
-        <Button
-          className="w-[7.375rem] px-1.5 !py-[0.1875rem]"
-          size="sm"
-          variant="danger"
-          onClick={onEnd}
-        >
-          Finish Combat
-        </Button>
-      </div>
-    </div>
+    </section>
   );
 }
 
@@ -407,8 +409,8 @@ export function DamageMeters({ combatants }: { combatants: EncounterRunCombatant
     <SectionPanel
       title="Damage Meters"
       icon={HeartPulse}
-      className="combat-panel combat-section-panel max-h-[calc(100svh-15.5rem)] min-h-0 overflow-hidden p-3"
-      bodyClassName="max-h-[calc(100svh-20rem)] min-h-0 overflow-y-auto pr-1"
+      className="combat-panel combat-section-panel p-3"
+      bodyClassName="combat-meters-panel-body pr-1"
     >
       <div className="grid gap-2">
         {[...combatants]

@@ -75,6 +75,51 @@ export function draftFromCreature(
   };
 }
 
+export function previewCreatureForCombatant(
+  combatant: EncounterCombatant,
+  creatures: Creature[],
+): Creature | null {
+  if (combatant.sourceType !== "creature") return null;
+  const snapshot = combatant.snapshot;
+  const nested = snapshot.creature;
+  const source =
+    nested && typeof nested === "object" && !Array.isArray(nested)
+      ? (nested as Record<string, unknown>)
+      : snapshot;
+  const id = [combatant.creatureId, snapshot.standardCreatureId, source.id].find(
+    (value): value is string => typeof value === "string" && value.length > 0,
+  );
+  const current = creatures.find((creature) => creature.id === id);
+  if (current) return current;
+  if (typeof source.name !== "string") return null;
+  const statBlock = source.statBlock;
+  return {
+    id: id ?? "",
+    name: source.name,
+    description: typeof source.description === "string" ? source.description : "",
+    size: typeof source.size === "string" ? source.size : "",
+    creatureType: typeof source.creatureType === "string" ? source.creatureType : "",
+    alignment: typeof source.alignment === "string" ? source.alignment : "",
+    armorClass: typeof source.armorClass === "number" ? source.armorClass : combatant.armorClass,
+    hitPoints: typeof source.hitPoints === "number" ? source.hitPoints : combatant.maxHitPoints,
+    hitDice: typeof source.hitDice === "string" ? source.hitDice : "",
+    challengeRating: typeof source.challengeRating === "string" ? source.challengeRating : "",
+    xp: typeof source.xp === "number" ? source.xp : 0,
+    imageAssetId: typeof source.imageAssetId === "string" ? source.imageAssetId : undefined,
+    avatarUrl: typeof source.avatarUrl === "string" ? source.avatarUrl : combatant.avatarUrl,
+    librarySource: source.librarySource === "standard" ? "standard" : "user",
+    readOnly: true,
+    sourceKey: typeof source.sourceKey === "string" ? source.sourceKey : "",
+    sourceLabel: typeof source.sourceLabel === "string" ? source.sourceLabel : "",
+    statBlock:
+      statBlock && typeof statBlock === "object" && !Array.isArray(statBlock)
+        ? (statBlock as Record<string, unknown>)
+        : {},
+    createdAt: typeof source.createdAt === "string" ? source.createdAt : "",
+    updatedAt: typeof source.updatedAt === "string" ? source.updatedAt : "",
+  };
+}
+
 export function encounterDirty(saved: EncounterCombatant[], draft: DraftCombatant[]) {
   if (saved.length !== draft.length) return true;
   const savedByID = new Map(saved.map((combatant) => [combatant.id, combatant]));

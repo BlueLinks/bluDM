@@ -21,9 +21,12 @@ $motion-long: 1800ms;
     border-color: transparent !important;
     border-bottom: 1px solid hsl(var(--border)) !important;
     border-radius: 0 !important;
-    background: transparent !important;
     box-shadow: none !important;
     padding: 0 0 0.375rem !important;
+
+    &:not(.combat-status-bar) {
+      background: transparent !important;
+    }
   }
 
   .combat-section-panel > div:first-child {
@@ -185,6 +188,19 @@ input.initiative-number-input::-webkit-inner-spin-button {
   }
 }
 
+// Keep independent column scrolling for desktop pointers and let touch layouts scroll as a page.
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  .combat-board-panel-body {
+    max-height: max(12rem, calc(100svh - 24.5625rem));
+    overflow-y: auto;
+  }
+
+  .combat-meters-panel-body {
+    max-height: max(12rem, calc(100svh - 20rem));
+    overflow-y: auto;
+  }
+}
+
 .sheet-content {
   &[data-state="open"] {
     animation: sheet-in $motion-standard ease-out;
@@ -205,6 +221,11 @@ input.initiative-number-input::-webkit-inner-spin-button {
 
 .combatant-row {
   animation: list-item-in $motion-standard ease-out both;
+
+  &:has(details[open]) {
+    position: relative;
+    z-index: 10;
+  }
 }
 
 .target-row-card {

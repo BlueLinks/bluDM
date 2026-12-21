@@ -124,12 +124,14 @@ export function CombatantList({
   empty,
   sideTone,
   onEdit,
+  onPreview,
   onRemove,
 }: {
   combatants: DraftCombatant[];
   empty: string;
   sideTone: "player" | "friendly" | "enemy";
   onEdit?: (combatant: DraftCombatant) => void;
+  onPreview?: (combatant: DraftCombatant) => void;
   onRemove: (combatant: DraftCombatant) => void;
 }) {
   if (combatants.length === 0) {
@@ -143,6 +145,7 @@ export function CombatantList({
           combatant={combatant}
           sideTone={sideTone}
           onEdit={onEdit}
+          onPreview={onPreview}
           onRemove={onRemove}
         />
       ))}

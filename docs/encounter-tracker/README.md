@@ -34,9 +34,8 @@ rendered tracker.
 
 ### Header
 
-The historical compact status bar is restored. It contains round, turn, timer, previous turn,
-next turn, undo, meters, and finish-combat controls. Resolution state is not displayed in the
-header.
+The sticky status bar keeps the encounter title, round, turn, timers, and combat controls in one
+row when the workspace has room. The controls wrap on narrower screens.
 
 ### Current-turn action strip
 
@@ -148,6 +147,10 @@ No new page-specific palette, gradient, dashboard metric, or replacement layout 
 - Desktop and wide laptop: Active Sheet / Initiative & Targets / Target Sheet.
 - With meters enabled: the historical optional fourth metrics column.
 - Narrow screens: the historical grid stacks naturally in document order.
+- The tracker scrolls within the workspace and keeps turn controls visible. On touch screens,
+  the sheets, turn order, and damage meters scroll with the tracker.
+- In landscape, the acting combatant, action controls, and target share one row when the workspace
+  has room. Narrower layouts put the combatant summaries above the controls.
 - Resolution dialogs retain their responsive modal/drawer behavior.
 - No page-level horizontal overflow should be introduced by the restored board.
 

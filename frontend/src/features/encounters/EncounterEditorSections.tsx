@@ -181,6 +181,7 @@ export function EncounterRosterSections({
   onAddEnemy,
   onAddPlayer,
   onEdit,
+  onPreview,
   onRemove,
 }: {
   availablePlayers: Player[];
@@ -192,6 +193,7 @@ export function EncounterRosterSections({
   onAddEnemy: () => void;
   onAddPlayer: (player: Player) => void;
   onEdit: (combatant: DraftCombatant) => void;
+  onPreview: (combatant: DraftCombatant) => void;
   onRemove: (combatant: DraftCombatant) => void;
 }) {
   return (
@@ -268,6 +270,7 @@ export function EncounterRosterSections({
           empty="No allies or friendly creatures yet."
           sideTone="friendly"
           onEdit={onEdit}
+          onPreview={onPreview}
           onRemove={onRemove}
         />
       </RosterCard>
@@ -293,6 +296,7 @@ export function EncounterRosterSections({
           empty="No enemies yet."
           sideTone="enemy"
           onEdit={onEdit}
+          onPreview={onPreview}
           onRemove={onRemove}
         />
       </RosterCard>
@@ -314,7 +318,7 @@ function RosterCard({
   title: string;
 }) {
   return (
-    <section className="overflow-hidden rounded-md border border-border bg-surface" id={id}>
+    <section className="rounded-md border border-border bg-surface" id={id}>
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-1">
         <div
           className={[
