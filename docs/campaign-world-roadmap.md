@@ -217,6 +217,7 @@ Maps is the only dedicated World workspace for now. Travel, encounters, and comm
   - Combatant rows now prioritize portrait, name, AC, HP, CR, role, quantity, and contextual row actions.
   - Focused regression tests cover edit layout sections, add dialogs, richer rows, difficulty summaries, portrait rendering, quantity behavior, contextual actions, regenerate preservation, and clean initial dirty-state handling.
   - Browser QA contact sheet covers create, random, generated preview after repeated regenerations, edit, Add Enemy, Add Ally, desktop, tablet, dark mode, and light mode.
+  - Encounter roster action menus stay visible across rows, and creature names or Preview actions open the existing creature profile.
 - Encounter Builder random refinement pass:
   - Random archetype options now use attributed Game-icons.net SVG masks with semantic theme colors.
   - Number of enemies uses a bounded keyboard-accessible stepper instead of a select.

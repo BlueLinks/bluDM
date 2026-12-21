@@ -1,12 +1,16 @@
-import { Check, HeartPulse, MoreHorizontal, Pencil, Shield, Sparkles, Trash2 } from "lucide-react";
+import { Check, HeartPulse, Shield, Sparkles, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { avatarImageSrc } from "../../components/AvatarImagePicker";
 import { ClassNameText } from "../../components/shared/categoryText";
-import { InitialsAvatar, StatChip } from "../../components/shared/displayPrimitives";
+import { StatChip } from "../../components/shared/displayPrimitives";
 import { Button, Checkbox } from "../../components/ui";
 import { combatantFrameColor, effectiveAC, effectiveMaxHP } from "../../lib/domain/combat";
 import type { Creature, EncounterCombatant, EncounterRunCombatant, Player } from "../../types";
+import { CombatantActions } from "./CombatantActions";
+import { CombatantIdentity } from "./CombatantIdentity";
 import { combatantPlayerClassLevel } from "./domain";
+
+export { CombatantActions } from "./CombatantActions";
 
 export type CombatantCardStat = {
   label: string;
@@ -25,6 +29,7 @@ export function CombatantCard({
   frameColor,
   meta,
   name,
+  onPreview,
   quantity,
   role,
   selected = false,
@@ -42,6 +47,7 @@ export function CombatantCard({
   frameColor?: string;
   meta: ReactNode;
   name: string;
+  onPreview?: () => void;
   quantity?: ReactNode;
   role?: string;
   selected?: boolean;
@@ -66,16 +72,32 @@ export function CombatantCard({
         ].join(" ")}
       >
         <div className="flex min-w-0 items-center gap-3">
-          <InitialsAvatar
-            className={avatarClassName}
-            name={name || fallback}
-            size={compact ? "sm" : "md"}
-            src={avatarSrc}
-          />
-          <div className="min-w-0">
-            <div className="truncate font-semibold">{name}</div>
-            <div className="text-xs text-muted-foreground">{meta}</div>
-          </div>
+          {onPreview ? (
+            <button
+              aria-label={`Preview ${name}`}
+              className="flex min-w-0 items-center gap-3 rounded-md text-left hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+              type="button"
+              onClick={onPreview}
+            >
+              <CombatantIdentity
+                avatarClassName={avatarClassName}
+                avatarSrc={avatarSrc}
+                compact={compact}
+                fallback={fallback}
+                meta={meta}
+                name={name}
+              />
+            </button>
+          ) : (
+            <CombatantIdentity
+              avatarClassName={avatarClassName}
+              avatarSrc={avatarSrc}
+              compact={compact}
+              fallback={fallback}
+              meta={meta}
+              name={name}
+            />
+          )}
         </div>
         <div className={["flex min-w-0 flex-wrap items-center gap-2", statsClassName].join(" ")}>
           {stats.map((stat, index) => (
@@ -190,20 +212,23 @@ export function EncounterCombatantCard({
   combatant,
   sideTone,
   onEdit,
+  onPreview,
   onRemove,
 }: {
   combatant: EncounterCombatant;
   sideTone: "player" | "friendly" | "enemy";
   onEdit?: (combatant: EncounterCombatant) => void;
+  onPreview?: (combatant: EncounterCombatant) => void;
   onRemove?: (combatant: EncounterCombatant) => void;
 }) {
   return (
     <CombatantCard
       actions={
-        onEdit || onRemove ? (
+        onEdit || onPreview || onRemove ? (
           <CombatantActions
             ghost
             onEdit={onEdit ? () => onEdit(combatant) : undefined}
+            onPreview={onPreview ? () => onPreview(combatant) : undefined}
             onRemove={onRemove ? () => onRemove(combatant) : undefined}
           />
         ) : null
@@ -222,6 +247,7 @@ export function EncounterCombatantCard({
       fallback={combatant.displayName.slice(0, 2).toUpperCase()}
       meta={combatantSubtitle(combatant, sideTone)}
       name={combatant.displayName}
+      onPreview={onPreview ? () => onPreview(combatant) : undefined}
       stats={[
         { icon: Shield, label: "AC", value: combatant.armorClass },
         {
@@ -322,55 +348,6 @@ export function RolledHpToggle({
 }) {
   return (
     <Checkbox label="Roll HP at start" checked={checked} compact={compact} onChange={onChange} />
-  );
-}
-
-export function CombatantActions({
-  compact = false,
-  ghost = false,
-  onEdit,
-  onRemove,
-}: {
-  compact?: boolean;
-  ghost?: boolean;
-  onEdit?: () => void;
-  onRemove?: () => void;
-}) {
-  return (
-    <details className="relative">
-      <summary
-        className={[
-          "inline-flex cursor-pointer list-none items-center gap-1 rounded-md px-2 text-sm text-surface-foreground transition hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 [&::-webkit-details-marker]:hidden",
-          compact ? "h-7" : "h-8",
-          ghost ? "border border-transparent bg-transparent" : "border border-border bg-surface",
-        ].join(" ")}
-      >
-        <MoreHorizontal className="h-4 w-4" />
-        <span className="sr-only">Actions</span>
-      </summary>
-      <div className="absolute right-0 z-20 mt-1 grid min-w-28 gap-1 rounded-md border border-border bg-card p-1 shadow-md">
-        {onEdit ? (
-          <button
-            className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-surface-foreground transition hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
-            type="button"
-            onClick={onEdit}
-          >
-            <Pencil className="h-4 w-4" />
-            Edit
-          </button>
-        ) : null}
-        {onRemove ? (
-          <button
-            className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-destructive transition hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
-            type="button"
-            onClick={onRemove}
-          >
-            <Trash2 className="h-4 w-4" />
-            Remove
-          </button>
-        ) : null}
-      </div>
-    </details>
   );
 }
 

@@ -221,6 +221,11 @@ input.initiative-number-input::-webkit-inner-spin-button {
 
 .combatant-row {
   animation: list-item-in $motion-standard ease-out both;
+
+  &:has(details[open]) {
+    position: relative;
+    z-index: 10;
+  }
 }
 
 .target-row-card {

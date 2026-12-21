@@ -12,6 +12,7 @@ import {
   EncounterRunningSection,
 } from "./EncounterEditorSections";
 import { CombatantList } from "./editorComponents";
+import { previewCreatureForCombatant } from "./domain";
 
 describe("Encounter edit workflow polish", () => {
   afterEach(() => cleanup());
@@ -47,6 +48,7 @@ describe("Encounter edit workflow polish", () => {
 
   it("renders compact combatant rows with identity, stats, and contextual actions", () => {
     const onEdit = vi.fn();
+    const onPreview = vi.fn();
     const onRemove = vi.fn();
     const { container } = render(
       <CombatantList
@@ -54,6 +56,7 @@ describe("Encounter edit workflow polish", () => {
         empty="No enemies yet."
         sideTone="enemy"
         onEdit={onEdit}
+        onPreview={onPreview}
         onRemove={onRemove}
       />,
     );
@@ -64,14 +67,32 @@ describe("Encounter edit workflow polish", () => {
     expect(screen.getByText("HP 7 / 7")).toBeTruthy();
     expect(screen.getByText(/Small.*goblinoid.*CR 1\/4/)).toBeTruthy();
 
+    fireEvent.click(screen.getByRole("button", { name: "Preview Goblin Captain" }));
+    expect(onPreview).toHaveBeenCalledWith(
+      expect.objectContaining({ displayName: "Goblin Captain" }),
+    );
+
     fireEvent.click(container.querySelector("summary") as HTMLElement);
+    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
 
     expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ displayName: "Goblin Captain" }));
+    expect(onPreview).toHaveBeenCalledTimes(2);
     expect(onRemove).toHaveBeenCalledWith(
       expect.objectContaining({ displayName: "Goblin Captain" }),
     );
+  });
+
+  it("previews a saved creature from the catalogue or its stored snapshot", () => {
+    const saved = combatant({ creatureId: "" });
+    const current = creature({ name: "Current Goblin" });
+    expect(previewCreatureForCombatant(saved, [current])).toEqual(current);
+
+    const snapshot = previewCreatureForCombatant(saved, []);
+    expect(snapshot).toMatchObject({ name: "Goblin", readOnly: true, armorClass: 15 });
+    expect(snapshot?.statBlock).toEqual({});
+    expect(previewCreatureForCombatant({ ...saved, sourceType: "player" }, [])).toBeNull();
   });
 
   it("keeps the roster in one workspace and run actions in one review location", () => {
@@ -101,6 +122,7 @@ describe("Encounter edit workflow polish", () => {
           onAddEnemy={onAddEnemy}
           onAddPlayer={vi.fn()}
           onEdit={vi.fn()}
+          onPreview={vi.fn()}
           onRemove={vi.fn()}
         />
         <aside aria-label="Encounter review">
